@@ -4,10 +4,8 @@ title: Demand Responsive Transit
 
 The Conveyal R5 routing engine handles selected types of demand responsive services, using built-in [add on-demand modifications](/edit-scenario/modifications#add-on-demand) or certain subsets of [GTFS flex](https://gtfs.org/documentation/schedule/examples/flex/). Supported service types in GTFS flex include pickup and dropoff at zones specified via `locations.geojson` or at stops specified via `location_groups.txt` and `location_group_stops.txt`. Deviated route services are not currently supported.
 
-To enable on-demand services from these modifications or GTFS-flex feeds, add `"ON_DEMAND"` to the [custom `"flags"`](/analysis/configuration#custom-flags) of an analysis request.
-
 By default, services travel at car speeds, modified by a modification `durationFactor` or GTFS `safe_duration_factor`. Note that car speeds in Conveyal do not [account for congestion](/guides/account-for-congestion) by default. Pickup waiting time is defined by the modification `waitMinutes` or GTFS `safe_duration_offset`.
 
 For checking the temporal availability of services defined in a GTFS feed by `start_pickup_drop_off_window` and `end_pickup_drop_off_window`, R5 assumes journeys start at the midpoint of the analysis departure time window.
 
-For more details on how on-demand services are handled, see [add on-demand modifications](/edit-scenario/modifications#add-on-demand).
+For more details on handling on-demand services, see [add on-demand modifications](/edit-scenario/modifications#add-on-demand).

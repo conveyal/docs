@@ -249,7 +249,7 @@ When analyzing a scenario with this modification type, the analysis panel will d
 
 ### Custom
 
-Custom modification types allow experimenting with certain features that are not yet widely supported. Some features require directly editing the JSON representation of the modification. Contact your support team before trying these types; an improper configuration may produce errors during analysis.
+Custom modification types allow experimenting with certain features that are not yet widely supported. Some features require directly editing the JSON representation of the modification or an analysis request. Contact your support team before trying these types; an improper configuration may produce errors during analysis.
 
 
 #### Add on-demand
@@ -264,7 +264,13 @@ Each service in the array of `services` is defined with:
 - `durationFactor`: Multiplier on ride duration relative to normal travel, representing detours to serve other riders. When absent, the top-level `durationFactor` from the modification applies.
 - `streetMode`: The street mode of the vehicle that carries riders, CAR or BICYCLE. When absent, the top-level `streetMode` from the modification applies.
 
-To activate these modifications, add `"ON_DEMAND"` to the [custom `"flags"`](/analysis/configuration#custom-flags) of an analysis request.
+To activate these modifications, add `"ON_DEMAND"` to the access/direct and/or egress modes in the JSON of an analysis request. For example, these settings would allow use of on-demand services for first-mile access to scheduled transit and direct trips, but not last-mile egress from transit:
+
+```
+"accessModes":"WALK,ON_DEMAND",
+"directModes":"WALK,ON_DEMAND",
+"egressModes":"WALK"
+```
 
 Services can be used for direct (door-to-door) travel, first-mile access to scheduled transit, and last-mile egress from scheduled transit. From origins outside a zone, walking/biking into the zone to use an on-demand service is supported. The reverse (walking/biking after riding a service to reach a destination outside its `to` zone) is not yet supported. If you need this symmetry, consider using a pickup delay modification, as described below.
 
