@@ -249,10 +249,33 @@ When analyzing a scenario with this modification type, the analysis panel will d
 
 ### Custom
 
-Custom modification types allow experimenting with certain features that are not yet widely supported. Contact your support team before trying these types; an improper configuration may produce errors during analysis.
+Custom modification types allow experimenting with certain features that are not yet widely supported. Some features require directly editing the JSON representation of the modification or an analysis request. Contact your support team before trying these types; an improper configuration may produce errors during analysis.
 
-#### Pickup delay 
-This modification type allows modeling on-street modes that serve defined zones with specified service levels, such as shared scooters or ridehail services. It requires an uploaded geojson polygon [data source](/prepare-data) with `id` and `wait` (in minutes) attributes for each feature. For example, within a polygon with `id: "Downtown"` and `wait: 10`, the routing engine would allow people starting journeys in the "Downtown" polygon to wait 10 minutes then proceed by car. Custom JSON settings allow setting different modes, default wait times, designated transit stops for pickup/dropoff, etc. For example, if your uploaded data source has a pickup/drop-off zone polygon (`ArtesiaZone`) and two station zone polygons that are buffers around fixed-route transit stops (`AvalonStation` and `ComptonStation`), you can add this to the custom JSON:
+
+#### Add on-demand
+This modification type (available as of routing engine v7.7) allows modeling services operating in certain zones, such as ridehail, on-demand shuttles, microtransit, or shared bikes/scooters. Each service has a specified waiting/pick-up time and an optional speed adjustment, which can represent circuituous routing when serving other passengers.
+
+Zones can be specified by referencing an uploaded GeoJSON (multi-)polygon [data source](/prepare-data) (`dataSourceId`) or pasting an inline GeoJSON `FeatureCollection`. Each zone must have an `id` attribute.
+
+Each service in the array of `services` is defined with:
+- `from`: The ID of the polygon where riders are picked up.
+- `to`: The ID of the polygon where riders are dropped off.
+- `waitMinutes`: The time in minutes a rider waits to start using the on-demand service, after reaching the pick-up polygon. When absent, the top-level `waitMinutes` from the modification applies.
+- `durationFactor`: Multiplier on ride duration relative to normal travel, representing detours to serve other riders. When absent, the top-level `durationFactor` from the modification applies.
+- `streetMode`: The street mode of the vehicle that carries riders, CAR or BICYCLE. When absent, the top-level `streetMode` from the modification applies.
+
+To activate these modifications, add `"ON_DEMAND"` to the access/direct and/or egress modes in the JSON of an analysis request. For example, these settings would allow use of on-demand services for first-mile access to scheduled transit and direct trips, but not last-mile egress from transit:
+
+```
+"accessModes":"WALK,ON_DEMAND",
+"directModes":"WALK,ON_DEMAND",
+"egressModes":"WALK"
+```
+
+Services can be used for direct (door-to-door) travel, first-mile access to scheduled transit, and last-mile egress from scheduled transit. From origins outside a zone, walking/biking into the zone to use an on-demand service is supported. The reverse (walking/biking after riding a service to reach a destination outside its `to` zone) is not yet supported. If you need this symmetry, consider using a pickup delay modification, as described below.
+
+#### Pickup delay (deprecated)
+This modification type (available for routing engine v7.6 and earlier) allows modeling on-street modes that serve defined zones with specified waiting times, such as shared scooters or ridehail services. It requires an uploaded GeoJSON polygon [data source](/prepare-data) with `id` and `wait` (in minutes) attributes for each feature. For example, within a polygon with `id: "Downtown"` and `wait: 10`, the routing engine would allow people starting journeys in the "Downtown" polygon to wait 10 minutes then proceed by car. Custom JSON settings allow setting different modes, default wait times, designated transit stops for pickup/dropoff, etc. For example, if your uploaded data source has a pickup/drop-off zone polygon (`ArtesiaZone`) and two station zone polygons that are buffers around fixed-route transit stops (`AvalonStation` and `ComptonStation`), you can add this to the custom JSON:
 
 ```
 "stopsForZone":{"ArtesiaZone":["AvalonStation","ComptonStation"]}
@@ -263,7 +286,7 @@ This setting will prevent point-to-point travel in the Artesia zone, and only al
 For more details and other custom configuration options, see the [R5 source code](https://github.com/conveyal/r5/blob/v7.1/src/main/java/com/conveyal/r5/analyst/scenario/PickupDelay.java) or contact your support team.
 
 #### Road congestion 
-This modification type lets you set a scale factor for car speed within features of a geojson polygon [data source](/prepare-data). It requires an uploaded geojson polygon data source with `scale` and `priority` attributes for each feature. For example, within a polygon with `name: "Downtown"`, `scale: 0.60`, and `priority: 1`, default car speeds in the "Downtown" polygon would be multiplied by 0.60. Custom JSON settings allow overriding the default attribute names, setting a default scaling value to be applied outside of the supplied polygons, etc. For more details, see the [R5 source code](https://github.com/conveyal/r5/blob/v6.6/src/main/java/com/conveyal/r5/analyst/scenario/RoadCongestion.java) or contact your support team.
+This modification type lets you set a scale factor for car speed within features of a GeoJSON polygon [data source](/prepare-data). It requires an uploaded GeoJSON polygon data source with `scale` and `priority` attributes for each feature. For example, within a polygon with `name: "Downtown"`, `scale: 0.60`, and `priority: 1`, default car speeds in the "Downtown" polygon would be multiplied by 0.60. Custom JSON settings allow overriding the default attribute names, setting a default scaling value to be applied outside of the supplied polygons, etc. For more details, see the [R5 source code](https://github.com/conveyal/r5/blob/v6.6/src/main/java/com/conveyal/r5/analyst/scenario/RoadCongestion.java) or contact your support team.
 
 #### Custom LTS
 For custom cycling Level of Traffic Stress, upload and select a linear shapefile [data source](/prepare-data) with an `lts` attribute for each feature. For now, this modification type cannot be applied with bike + transit analyses.
